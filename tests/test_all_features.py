@@ -1,6 +1,11 @@
+from pathlib import Path
 import sys
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from src.currency_manager import get_currency_manager
 from src.normative_tracker import get_normative_tracker

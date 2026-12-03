@@ -1,5 +1,12 @@
 """Quick test of the Document Analyzer module."""
 import io
+from pathlib import Path
+import sys
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
 from src.document_analyzer import get_document_analyzer
 
 # Sample tender document text

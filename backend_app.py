@@ -94,7 +94,7 @@ async def lifespan(app: FastAPI):
     table_names = get_table_names(db)
 
     if DEFAULT_TABLE_NAME not in table_names:
-        print(f"[warning] Table '{DEFAULT_TABLE_NAME}' not found in {db_path}. Run migrate_to_lancedb.py first.")
+        print(f"[warning] Table '{DEFAULT_TABLE_NAME}' not found in {db_path}. Run scripts/migrate_to_lancedb.py first.")
         db_state["table"] = None
     else:
         table = db.open_table(DEFAULT_TABLE_NAME)
@@ -382,7 +382,7 @@ async def search_by_vector(payload: SearchVectorRequest):
     if table is None:
         raise HTTPException(
             status_code=503,
-            detail=f"Table '{DEFAULT_TABLE_NAME}' not available. Please run migrate_to_lancedb.py first.",
+            detail=f"Table '{DEFAULT_TABLE_NAME}' not available. Please run scripts/migrate_to_lancedb.py first.",
         )
 
     try:
@@ -427,7 +427,7 @@ async def add_document(payload: DocumentInsertRequest):
     if table is None:
         raise HTTPException(
             status_code=503,
-            detail=f"Table '{DEFAULT_TABLE_NAME}' not available. Please run migrate_to_lancedb.py first.",
+            detail=f"Table '{DEFAULT_TABLE_NAME}' not available. Please run scripts/migrate_to_lancedb.py first.",
         )
 
     vec = np.array(payload.vector, dtype=np.float32).flatten().tolist()

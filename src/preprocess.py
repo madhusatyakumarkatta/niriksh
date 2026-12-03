@@ -98,7 +98,7 @@ def save_processed_data(standards, output_path):
 
 def main():
     parser = argparse.ArgumentParser(description="Build the BIS standards retrieval index.")
-    parser.add_argument("--pdf", default="dataset.pdf", help="Path to the SP 21 dataset PDF")
+    parser.add_argument("--pdf", default="data/dataset.pdf", help="Path to the SP 21 dataset PDF")
     parser.add_argument(
         "--output",
         default="data/processed_data.json",

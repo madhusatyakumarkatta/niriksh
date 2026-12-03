@@ -201,45 +201,41 @@ Avg Latency             : 2.88 sec  (Target: <5 seconds)
 
 ## 🚀 Quick Start & Usage
 
-### 1. Installation
+### 1. Backend Setup (FastAPI + Python)
 
 ```bash
-# Clone the repository
-git clone https://github.com/mannank77/BYTEMINDS.git
-cd BYTEMINDS
-
-# Install Python dependencies
 pip install -r requirements.txt
+uvicorn backend_app:app --host 0.0.0.0 --port 8000
 ```
 
-> **No Docker or external services needed.** LanceDB runs fully embedded.
-
-### 2. (Optional) Migrate / Re-Index Data into LanceDB
+### 2. Frontend Setup (Next.js + Tailwind)
 
 ```bash
-python migrate_to_lancedb.py
+cd frontend
+npm install
+npm run dev
 ```
 
-### 3. Launch the Interactive Web Dashboard
+Open `http://localhost:3000` in your browser.
+
+### 3. (Optional) Migrate / Re-Index Data into LanceDB
 
 ```bash
-streamlit run interface.py
+python scripts/migrate_to_lancedb.py
 ```
 
-### 4. Run Automated Capability Verification Suite
+### 4. Run Automated Verification Suites
 
 ```bash
-python test_all_features.py
+python tests/test_all_features.py
+python tests/test_document_analyzer.py
 ```
 
 ### 5. Run Batch Inference & Benchmark Evaluation
 
 ```bash
-# Run batch inference
-python inference.py --input public_test_set.json --output results.json
-
-# Calculate evaluation metrics
-python eval_script.py --results results.json
+python scripts/inference.py --input data/public_test_set.json --output results.json
+python scripts/eval_script.py --results results.json
 ```
 
 ---
@@ -247,20 +243,20 @@ python eval_script.py --results results.json
 ## 📁 Repository Structure
 
 ```
-BYTEMINDS/
-├── data/
-│   ├── processed_data.json      # Indexed BIS standards documentation
-│   ├── embeddings.npy           # Precomputed semantic vector embeddings
-│   ├── standards_registry.json  # Lifecycle currency & revision registry
-│   ├── normative_graph.json     # Test standards & allied code dependency graph
-│   ├── parameters_db.json       # Quantitative physical & chemical parameters
-│   ├── qco_compliance.json      # Government QCO orders & mandatory ISI database
-│   └── vernacular_lexicon.json  # Hindi, Telugu, Tamil & Bengali construction terms
-├── docs/
-│   └── SEARCH_ENGINE_UPGRADE_ANALYSIS.md  # Search engine architectural comparison
-├── src/
-│   ├── retriever.py             # LanceDB hybrid search engine
-│   ├── pipeline.py              # Master pipeline orchestrator & enriched workflow
+niriksh/
+├── backend_app.py               # FastAPI REST & LanceDB API server
+├── Dockerfile                   # Backend container for Railway / Render / VM
+├── requirements.txt             # Backend Python dependencies
+├── frontend/                    # Next.js + Tailwind CSS web application
+│   ├── src/
+│   │   ├── app/                 # App Router pages, layout & Apple HIG theme
+│   │   ├── components/          # Search, Comparator, Audit, Registry & Verify views
+│   │   └── lib/                 # API client, TypeScript types & translations
+│   ├── .env.example
+│   └── package.json
+├── src/                         # Core Python intelligence & NLP modules
+│   ├── retriever.py             # LanceDB + BM25 hybrid search engine
+│   ├── pipeline.py              # Enriched recommendation pipeline
 │   ├── currency_manager.py      # Version control & currency manager
 │   ├── normative_tracker.py     # Normative dependency resolver
 │   ├── parameter_extractor.py   # Technical parameter extractor
@@ -268,17 +264,28 @@ BYTEMINDS/
 │   ├── vernacular_normalizer.py # Multilingual & Indic NLP normalizer (HI/TE/TA/BN)
 │   ├── scope_comparator.py      # Comparative differentiation engine
 │   ├── tender_generator.py      # Tender specification & QA checklist generator
+│   ├── document_analyzer.py     # PDF/DOCX/TXT compliance audit analyzer
+│   ├── preprocess.py            # SP 21 PDF preprocessing utility
 │   └── llm_classifier.py        # Local Ollama query guardrail
-├── migrate_to_lancedb.py        # One-time LanceDB ingestion script
-├── test_all_features.py         # Automated verification suite
-├── test_db_lifecycle.py         # LanceDB lifecycle tests
-├── test_document_analyzer.py    # Document analyzer tests
-├── eval_script.py               # Benchmark evaluation script
-├── inference.py                 # CLI batch inference script
-├── interface.py                 # Interactive Streamlit Web Application
-├── backend_app.py               # Backend API layer
-├── public_test_set.json         # Benchmark evaluation dataset
-├── results.json                 # Latest benchmark test results
-├── requirements.txt             # Project dependencies
-└── README.md                    # Project documentation
+├── data/                        # Knowledge base, embeddings & datasets
+│   ├── dataset.pdf              # Source BIS SP 21 dataset PDF
+│   ├── public_test_set.json     # Benchmark evaluation dataset
+│   ├── processed_data.json      # Indexed BIS standards documentation
+│   ├── embeddings.npy           # Precomputed semantic vector embeddings
+│   ├── standards_registry.json  # Lifecycle currency & revision registry
+│   ├── normative_graph.json     # Test standards & allied code dependency graph
+│   ├── parameters_db.json       # Quantitative physical & chemical parameters
+│   ├── qco_compliance.json      # Government QCO orders & mandatory ISI database
+│   └── vernacular_lexicon.json  # Hindi, Telugu, Tamil & Bengali construction terms
+├── scripts/                     # CLI utilities
+│   ├── migrate_to_lancedb.py    # LanceDB ingestion script
+│   ├── inference.py             # CLI batch inference script
+│   └── eval_script.py           # Benchmark evaluation script
+├── tests/                       # Automated test suites
+│   ├── test_all_features.py
+│   ├── test_db_lifecycle.py
+│   └── test_document_analyzer.py
+├── docs/
+│   └── SEARCH_ENGINE_UPGRADE_ANALYSIS.md
+└── README.md
 ```

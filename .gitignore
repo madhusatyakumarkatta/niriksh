@@ -4,11 +4,17 @@ __pycache__/
 .mypy_cache/
 
 venv/
-ppp/
+.venv/
 .env
+.env.local
 .codex
 
+results.json
 team_results.json
 *.tmp
 
 data/lancedb/
+
+frontend/node_modules/
+frontend/.next/
+frontend/out/

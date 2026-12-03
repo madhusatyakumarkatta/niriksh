@@ -13,10 +13,15 @@ Comprehensive LanceDB Lifecycle & Integrity Test Suite:
 
 from __future__ import annotations
 
+from pathlib import Path
 import sys
 import uuid
 import lancedb
 import numpy as np
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 # Force UTF-8 on Windows consoles to prevent charmap encoding errors
 if hasattr(sys.stdout, "reconfigure"):
