@@ -55,11 +55,11 @@ class ComplianceChecker:
                 "gazette_order_reference": "N/A",
                 "statutory_provisions": "BIS Act 2016 general provisions.",
                 "penalties_and_consequences": "Standard testing compliance for contractual acceptance.",
-                "badge": "ℹ️ VOLUNTARY STANDARD"
+                "badge": "VOLUNTARY STANDARD"
             }
 
         is_mand = data.get("is_mandatory", False)
-        badge = "🛑 MANDATORY UNDER QCO (ISI MARK COMPULSORY)" if is_mand else "📋 STATUTORY CODE / CONTRACTUAL MANDATE"
+        badge = "MANDATORY UNDER QCO (ISI MARK COMPULSORY)" if is_mand else "STATUTORY CODE / CONTRACTUAL MANDATE"
 
         return {
             "base_code": base_code,

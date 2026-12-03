@@ -12,4 +12,5 @@ pyarrow
 pandas
 fastapi
 uvicorn
+python-multipart
 python-docx

@@ -81,7 +81,7 @@ class CurrencyManager:
             if query_year < current_year:
                 is_superseded = True
                 superseded_warning = (
-                    f"⚠️ Outdated Reference: '{standard_id}' has been SUPERSEDED by '{info.get('current_version')}'. "
+                    f"Outdated Reference: '{standard_id}' has been SUPERSEDED by '{info.get('current_version')}'. "
                     f"Always reference the current active revision in project contracts."
                 )
 

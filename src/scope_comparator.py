@@ -166,12 +166,12 @@ class ScopeComparator:
 
     def _generate_selection_guide(self, base_codes: List[str]) -> str:
         if "IS 456" in base_codes and "IS 1343" in base_codes:
-            return "💡 Decision Rule: Use IS 456 for standard RCC buildings/foundations. Switch to IS 1343 when using post-tensioned tendons or pre-tensioned long-span infrastructure girders."
+            return "Decision Rule: Use IS 456 for standard RCC buildings/foundations. Switch to IS 1343 when using post-tensioned tendons or pre-tensioned long-span infrastructure girders."
         if "IS 269" in base_codes and "IS 1489 (Part 1)" in base_codes:
-            return "💡 Decision Rule: Use IS 269 (OPC) when rapid formwork removal and early strength is required. Choose IS 1489 (PPC) for residential construction, plastering, mass concrete, and when higher resistance to chemical leaching is desired."
+            return "Decision Rule: Use IS 269 (OPC) when rapid formwork removal and early strength is required. Choose IS 1489 (PPC) for residential construction, plastering, mass concrete, and when higher resistance to chemical leaching is desired."
         if "IS 455" in base_codes:
-            return "💡 Decision Rule: Select IS 455 (PSC) for marine, coastal, port, or high-sulphate sewage environments due to superior slag density."
-        return "💡 Decision Rule: Verify project structural drawings and environmental exposure conditions before finalizing standard choice."
+            return "Decision Rule: Select IS 455 (PSC) for marine, coastal, port, or high-sulphate sewage environments due to superior slag density."
+        return "Decision Rule: Verify project structural drawings and environmental exposure conditions before finalizing standard choice."
 
 
 # Global singleton
