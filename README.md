@@ -289,3 +289,4 @@ niriksh/
 │   └── SEARCH_ENGINE_UPGRADE_ANALYSIS.md
 └── README.md
 ```
+[![Architecture diagram of madhusatyakumarkatta/niriksh](https://gitdiagram.com/madhusatyakumarkatta/niriksh/diagram.png)](https://gitdiagram.com/madhusatyakumarkatta/niriksh?utm_source=readme&utm_medium=picture)
