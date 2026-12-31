@@ -11,11 +11,12 @@
   </style>
   <text
     x="16"
-    y="21.5"
+    y="24"
     text-anchor="middle"
+    textLength="31"
+    lengthAdjust="spacingAndGlyphs"
     font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-    font-size="16"
-    font-weight="600"
-    letter-spacing="-0.5"
+    font-size="23"
+    font-weight="700"
   >bis</text>
 </svg>

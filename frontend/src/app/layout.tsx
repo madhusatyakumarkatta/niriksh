@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BIS Standards & Compliance",
+  title: "\u200B",
   description:
     "Bureau of Indian Standards regulatory intelligence, mandatory QCO verification, and GeM/CPWD tender specification portal.",
 };
