@@ -155,7 +155,7 @@ export function AuditTab({ t }: AuditTabProps) {
 
           {/* Hairline Sub-Tabs */}
           <div
-            className="flex gap-1 overflow-x-auto"
+            className="flex gap-1 overflow-x-auto overflow-y-hidden"
             style={{ borderBottom: "1px solid var(--border-color)" }}
             role="tablist"
           >
@@ -175,16 +175,20 @@ export function AuditTab({ t }: AuditTabProps) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSubTab(key)}
-                  className="relative -mb-px shrink-0 cursor-pointer whitespace-nowrap px-2.5 py-1.5 font-mono text-[12px] transition-colors"
+                  className="relative shrink-0 cursor-pointer whitespace-nowrap px-2.5 py-1.5 font-mono text-[12px] transition-colors"
                   style={{
                     color: active ? "var(--fg-strong)" : "var(--gray)",
                     fontWeight: active ? 600 : 400,
-                    borderBottom: active
-                      ? "1.5px solid var(--fg-strong)"
-                      : "1.5px solid transparent",
                   }}
                 >
                   {label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px]"
+                      style={{ backgroundColor: "var(--fg-strong)" }}
+                    />
+                  )}
                 </button>
               );
             })}

@@ -265,6 +265,9 @@ app = FastAPI(
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     """Attach baseline defensive HTTP security headers to all API responses."""
+    origin = request.headers.get("origin")
+    if origin and not IS_PRODUCTION and origin not in allowed_origins:
+        logger.warning("CORS origin not in CORS_ORIGINS: %s (path=%s)", origin, request.url.path)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"

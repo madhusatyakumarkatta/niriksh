@@ -93,7 +93,7 @@ export default function HomePage() {
         <nav
           aria-label="Primary sections"
           role="tablist"
-          className="mb-8 flex gap-1 overflow-x-auto pb-0"
+          className="mb-8 flex gap-1 overflow-x-auto overflow-y-hidden"
           style={{ borderBottom: "1px solid var(--border-color)" }}
         >
           {tabs.map(([key, label]) => {
@@ -105,16 +105,20 @@ export default function HomePage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(key)}
-                className="relative -mb-px shrink-0 cursor-pointer whitespace-nowrap px-3 py-2 font-mono text-[12.5px] transition-colors"
+                className="relative shrink-0 cursor-pointer whitespace-nowrap px-3 py-2 font-mono text-[12.5px] transition-colors"
                 style={{
                   color: active ? "var(--fg-strong)" : "var(--gray)",
                   fontWeight: active ? 600 : 400,
-                  borderBottom: active
-                    ? "1.5px solid var(--fg-strong)"
-                    : "1.5px solid transparent",
                 }}
               >
                 {label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 bottom-0 left-0 h-[1.5px]"
+                    style={{ backgroundColor: "var(--fg-strong)" }}
+                  />
+                )}
               </button>
             );
           })}
