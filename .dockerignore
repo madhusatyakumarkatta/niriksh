@@ -1,5 +1,7 @@
 .git
 .venv
+.env
+.env.*
 __pycache__
 *.pyc
 frontend
@@ -8,3 +10,6 @@ node_modules
 .streamlit
 *.pptx
 *.pdf
+tests
+docs
+.agents

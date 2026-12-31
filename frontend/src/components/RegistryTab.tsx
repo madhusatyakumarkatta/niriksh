@@ -35,12 +35,12 @@ export function RegistryTab({ t }: RegistryTabProps) {
   }, [registry, query]);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
       <div>
-        <h2 className="text-[22px] font-semibold tracking-[-0.022em] text-[var(--text-primary)]">
-          {t.tab_registry}
+        <h2 className="font-mono text-[14px] font-semibold text-[var(--fg-strong)]">
+          {t.tab_registry}/
         </h2>
-        <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+        <p className="mt-1 text-[13.5px] text-[var(--gray)]">
           Browse active, superseded, and consolidated Indian Standards along with gazette amendment history.
         </p>
       </div>
@@ -54,156 +54,137 @@ export function RegistryTab({ t }: RegistryTabProps) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Filter by code or keyword — e.g. IS 269, IS 383, cement, rebar, concrete"
-          className="h-11 w-full rounded-xl px-4 text-[14px] outline-none"
-          style={{
-            backgroundColor: "var(--bg-input)",
-            color: "var(--text-primary)",
-            border: "1px solid var(--border-strong)",
-            boxShadow: "var(--shadow-sm)",
-          }}
+          placeholder="filter by code or keyword (e.g. IS 269, IS 383, cement, rebar)"
+          className="field-input h-9 w-full px-3 font-mono text-[13px]"
         />
       </div>
 
-      {error && (
-        <div
-          className="rounded-xl px-4 py-3 text-[14px]"
-          style={{
-            background: "var(--pill-red-bg)",
-            color: "var(--pill-red-fg)",
-          }}
-        >
-          {error}
-        </div>
-      )}
+      {error && <div className="notice notice-err">{error}</div>}
 
       {loading ? (
-        <div className="apple-card rounded-2xl p-6 text-[14px] text-[var(--text-secondary)]">
-          Loading BIS standards registry...
+        <div className="panel p-5 font-mono text-[12.5px] text-[var(--gray)]">
+          loading registry...
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {entries.map(([code, info]) => {
-            const isOpen = openCode === code;
-            const isActive = info.status === "ACTIVE";
-            const statusDisplay = info.status?.includes("SUPERSEDED")
-              ? t.status_superseded
-              : info.status?.includes("ACTIVE")
-              ? t.status_active
-              : info.status;
+        <ul
+          className="divide-y divide-[var(--border-color)] border-y border-[var(--border-color)]"
+        >
+          {entries.length === 0 ? (
+            <li className="py-4 font-mono text-[12.5px] text-[var(--gray)]">
+              no matching standards.
+            </li>
+          ) : (
+            entries.map(([code, info]) => {
+              const isOpen = openCode === code;
+              const isActive = info.status === "ACTIVE";
+              const statusDisplay = info.status?.includes("SUPERSEDED")
+                ? t.status_superseded
+                : info.status?.includes("ACTIVE")
+                ? t.status_active
+                : info.status;
 
-            return (
-              <div key={code} className="apple-card overflow-hidden rounded-2xl">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenCode(isOpen ? null : code)}
-                  className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-[var(--bg-surface-hover)]"
-                >
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono-code text-[15px] font-semibold text-[var(--text-primary)]">
-                      {code}
-                    </span>
-                    <span className="text-[14px] font-medium text-[var(--text-secondary)]">
-                      {info.title}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <span
-                      className="rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
-                      style={{
-                        background: isActive ? "var(--pill-green-bg)" : "var(--pill-amber-bg)",
-                        color: isActive ? "var(--pill-green-fg)" : "var(--pill-amber-fg)",
-                      }}
-                    >
-                      {isActive ? t.badge_active : t.badge_superseded}
-                    </span>
-                    <span className="text-[13px] font-medium text-[var(--text-tertiary)]">
-                      {isOpen ? "−" : "+"}
-                    </span>
-                  </div>
-                </button>
-
-                {isOpen && (
-                  <div
-                    className="space-y-3 px-5 py-4 text-[14px]"
-                    style={{ borderTop: "1px solid var(--border-hairline)" }}
+              return (
+                <li key={code}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenCode(isOpen ? null : code)}
+                    className="-mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-baseline justify-between gap-3 px-2 py-2.5 text-left transition-colors hover:bg-[var(--bg-hover)]"
                   >
-                    <div
-                      className="overflow-hidden rounded-xl"
-                      style={{
-                        background: "var(--bg-subtle)",
-                        border: "1px solid var(--border-hairline)",
-                      }}
-                    >
-                      <div
-                        className="flex justify-between gap-4 px-4 py-2.5"
-                        style={{ borderBottom: "1px solid var(--border-hairline)" }}
-                      >
-                        <span className="text-[var(--text-secondary)]">{t.current_active_version}</span>
-                        <code className="font-mono-code text-[13px] font-semibold text-[var(--text-primary)]">
-                          {info.current_version}
-                        </code>
-                      </div>
-                      <div className="flex justify-between gap-4 px-4 py-2.5">
-                        <span className="text-[var(--text-secondary)]">{t.lifecycle_status}</span>
-                        <span className="font-medium text-[var(--text-primary)]">{statusDisplay}</span>
-                      </div>
+                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-0.5">
+                      <span className="font-mono-code shrink-0 text-[13px] font-medium text-[var(--fg-strong)] sm:w-28">
+                        {code}
+                      </span>
+                      <span className="text-[13.5px] text-[var(--gray)]">
+                        {info.title}
+                      </span>
                     </div>
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <span className={isActive ? "tag tag-ok" : "tag tag-warn"}>
+                        {isActive ? t.badge_active : t.badge_superseded}
+                      </span>
+                      <span className="w-3 text-center font-mono text-[12px] text-[var(--gray)]">
+                        {isOpen ? "−" : "+"}
+                      </span>
+                    </div>
+                  </button>
 
-                    {info.consolidation_summary && (
-                      <p className="leading-relaxed text-[var(--text-secondary)]">
-                        <strong className="font-semibold text-[var(--text-primary)]">
-                          {t.consolidation_summary}:{" "}
-                        </strong>
-                        {info.consolidation_summary}
-                      </p>
-                    )}
-
-                    {info.historical_versions && info.historical_versions.length > 0 && (
-                      <div>
-                        <h4 className="mb-1.5 text-[13px] font-semibold text-[var(--text-secondary)]">
-                          {t.historical_superseded}
-                        </h4>
-                        <ul className="space-y-1 text-[13px] text-[var(--text-secondary)]">
-                          {info.historical_versions.map((h) => (
-                            <li key={h.code}>
-                              <code className="font-mono-code font-medium text-[var(--text-primary)]">
-                                {h.code}
-                              </code>{" "}
-                              {h.title ? `(${h.title})` : ""} — {t.superseded_by}{" "}
-                              <code className="font-mono-code text-[var(--text-primary)]">
-                                {h.superseded_by}
-                              </code>
-                            </li>
-                          ))}
-                        </ul>
+                  {isOpen && (
+                    <div
+                      className="space-y-3 py-3 pl-3 text-[13px] sm:pl-32"
+                      style={{ borderTop: "1px dashed var(--border-color)" }}
+                    >
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <div>
+                          <span className="font-mono text-[11px] text-[var(--gray)]">
+                            {t.current_active_version}
+                          </span>
+                          <div className="font-mono-code text-[var(--fg-strong)]">
+                            {info.current_version}
+                          </div>
+                        </div>
+                        <div>
+                          <span className="font-mono text-[11px] text-[var(--gray)]">
+                            {t.lifecycle_status}
+                          </span>
+                          <div className="text-[var(--fg-strong)]">{statusDisplay}</div>
+                        </div>
                       </div>
-                    )}
 
-                    {info.latest_amendments && info.latest_amendments.length > 0 && (
-                      <div>
-                        <h4 className="mb-1.5 text-[13px] font-semibold text-[var(--text-secondary)]">
-                          {t.gazette_amendments}
-                        </h4>
-                        <ul className="space-y-1 text-[13px] text-[var(--text-secondary)]">
-                          {info.latest_amendments.map((a, idx) => (
-                            <li key={`${a.amendment_no}-${idx}`}>
-                              <strong className="font-semibold text-[var(--text-primary)]">
-                                Amendment #{a.amendment_no} ({a.year}):
-                              </strong>{" "}
-                              {a.summary}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                      {info.consolidation_summary && (
+                        <p className="leading-relaxed text-[var(--gray)]">
+                          <span className="font-medium text-[var(--fg)]">
+                            {t.consolidation_summary}:{" "}
+                          </span>
+                          {info.consolidation_summary}
+                        </p>
+                      )}
+
+                      {info.historical_versions && info.historical_versions.length > 0 && (
+                        <div>
+                          <h4 className="mb-1 font-mono text-[11.5px] text-[var(--gray)]">
+                            {t.historical_superseded}/
+                          </h4>
+                          <ul className="space-y-1 text-[12.5px] text-[var(--gray)]">
+                            {info.historical_versions.map((h) => (
+                              <li key={h.code}>
+                                <code className="font-mono-code text-[var(--fg)]">
+                                  {h.code}
+                                </code>{" "}
+                                {h.title ? `(${h.title})` : ""} — {t.superseded_by}{" "}
+                                <code className="font-mono-code text-[var(--fg)]">
+                                  {h.superseded_by}
+                                </code>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {info.latest_amendments && info.latest_amendments.length > 0 && (
+                        <div>
+                          <h4 className="mb-1 font-mono text-[11.5px] text-[var(--gray)]">
+                            {t.gazette_amendments}/
+                          </h4>
+                          <ul className="space-y-1 text-[12.5px] text-[var(--gray)]">
+                            {info.latest_amendments.map((a, idx) => (
+                              <li key={`${a.amendment_no}-${idx}`}>
+                                <span className="font-mono text-[var(--fg)]">
+                                  amd.{a.amendment_no} ({a.year}):
+                                </span>{" "}
+                                {a.summary}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })
+          )}
+        </ul>
       )}
     </section>
   );

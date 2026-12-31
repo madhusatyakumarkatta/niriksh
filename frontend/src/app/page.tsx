@@ -11,186 +11,173 @@ import { TRANSLATIONS, type LanguageKey } from "@/lib/translations";
 
 type MainTabKey = "search" | "compare" | "audit" | "registry" | "verify";
 
-function subscribeSystemDark(callback: () => void) {
-  const mql = window.matchMedia?.("(prefers-color-scheme: dark)");
-  mql?.addEventListener("change", callback);
-  return () => mql?.removeEventListener("change", callback);
+const THEME_STORAGE_KEY = "bis-theme";
+const THEME_EVENT = "bis-theme-change";
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_EVENT, callback);
+  };
 }
 
-function getSystemDarkSnapshot() {
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+function getThemeSnapshot(): boolean {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY) !== "light";
+  } catch {
+    return true;
+  }
 }
 
 export default function HomePage() {
   const [selectedLang, setSelectedLang] = useState<LanguageKey>("English");
-  const systemDark = useSyncExternalStore(
-    subscribeSystemDark,
-    getSystemDarkSnapshot,
-    () => false
-  );
-  const [darkOverride, setDarkOverride] = useState<boolean | null>(null);
-  const darkMode = darkOverride ?? systemDark;
+  const darkMode = useSyncExternalStore(subscribeTheme, getThemeSnapshot, () => true);
   const [activeTab, setActiveTab] = useState<MainTabKey>("search");
 
   useEffect(() => {
     const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
+    root.setAttribute("data-theme", darkMode ? "dark" : "light");
+    root.classList.toggle("dark", darkMode);
   }, [darkMode]);
+
+  function handleToggleDark() {
+    const next = !darkMode;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+      window.dispatchEvent(new Event(THEME_EVENT));
+    } catch {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", next ? "dark" : "light");
+      root.classList.toggle("dark", next);
+    }
+  }
 
   const t = TRANSLATIONS[selectedLang] || TRANSLATIONS.English;
 
+  const tabs: ReadonlyArray<readonly [MainTabKey, string]> = [
+    ["search", t.tab_search],
+    ["compare", t.tab_compare],
+    ["audit", t.tab_upload],
+    ["registry", t.tab_registry],
+    ["verify", t.tab_verify],
+  ];
+
   return (
-    <>
-      <div className="apple-ambient-bg" aria-hidden="true" />
-      <div className="apple-ambient-grid" aria-hidden="true" />
-      <div className="relative z-10 mx-auto w-full max-w-[980px] flex-1 px-4 pt-3 pb-14 sm:px-8">
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
       <AccessToolbar
+        activeSection={activeTab}
         selectedLang={selectedLang}
         onSelectLang={setSelectedLang}
         darkMode={darkMode}
-        onToggleDark={() => setDarkOverride(!darkMode)}
+        onToggleDark={handleToggleDark}
         activeStatus={t.active_status}
       />
 
-      {/* Large Title Masthead */}
-      <div className="pb-4 pt-1">
-        <div className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-tertiary)]">
-          Ministry of Consumer Affairs · GIGW 3.0
+      <div className="mx-auto flex w-full max-w-[820px] flex-1 flex-col px-4 pt-8 pb-16 sm:px-6">
+        {/* Minimal Title Header */}
+        <div className="mb-6">
+          <p className="mb-1.5 font-mono text-[12px] text-[var(--gray)]">
+            government of india · gigw 3.0
+          </p>
+          <h1 className="text-[clamp(1.5rem,2.4vw,1.875rem)] font-bold leading-[1.2] tracking-[-0.025em] text-[var(--fg-strong)]">
+            {t.portal_title}
+          </h1>
+          <p className="mt-2 max-w-[64ch] text-[14.5px] leading-[1.55] text-[var(--gray)]">
+            {t.portal_sub}
+          </p>
         </div>
-        <h1 className="text-[clamp(1.75rem,2.6vw,2.125rem)] font-bold leading-[1.18] tracking-[-0.028em] text-[var(--text-primary)]">
-          {t.portal_title}
-        </h1>
-        <p className="mt-1.5 max-w-[68ch] text-[16px] leading-[1.48] tracking-[-0.008em] text-[var(--text-secondary)]">
-          {t.portal_sub}
-        </p>
-      </div>
 
-      {/* Concentric Liquid Glass Navigation Pill Bar */}
-      <nav
-        aria-label="Primary sections"
-        className="liquid-glass mb-6 flex gap-1 overflow-x-auto rounded-[14px] p-1"
-        style={{
-          border: "1px solid var(--border-hairline)",
-          boxShadow: "var(--shadow-sm)",
-        }}
-        role="tablist"
-      >
-        {(
-          [
-            ["search", t.tab_search],
-            ["compare", t.tab_compare],
-            ["audit", t.tab_upload],
-            ["registry", t.tab_registry],
-            ["verify", t.tab_verify],
-          ] as const
-        ).map(([key, label]) => {
-          const active = activeTab === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(key)}
-              className="flex-1 whitespace-nowrap rounded-[10px] px-4 py-2 text-[14px] tracking-[-0.008em] transition-all"
-              style={{
-                background: active ? "var(--bg-surface)" : "transparent",
-                color: active ? "var(--text-primary)" : "var(--text-secondary)",
-                fontWeight: active ? 600 : 500,
-                boxShadow: active ? "var(--shadow-pill)" : "none",
-              }}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </nav>
+        {/* Hairline Monospace Navigation Tabs */}
+        <nav
+          aria-label="Primary sections"
+          role="tablist"
+          className="mb-8 flex gap-1 overflow-x-auto pb-0"
+          style={{ borderBottom: "1px solid var(--border-color)" }}
+        >
+          {tabs.map(([key, label]) => {
+            const active = activeTab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(key)}
+                className="relative -mb-px shrink-0 cursor-pointer whitespace-nowrap px-3 py-2 font-mono text-[12.5px] transition-colors"
+                style={{
+                  color: active ? "var(--fg-strong)" : "var(--gray)",
+                  fontWeight: active ? 600 : 400,
+                  borderBottom: active
+                    ? "1.5px solid var(--fg-strong)"
+                    : "1.5px solid transparent",
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </nav>
 
-      {/* Active View */}
-      <main>
-        {activeTab === "search" && <SearchTab t={t} />}
-        {activeTab === "compare" && <ComparatorTab title={t.tab_compare} />}
-        {activeTab === "audit" && <AuditTab t={t} />}
-        {activeTab === "registry" && <RegistryTab t={t} />}
-        {activeTab === "verify" && <VerifyTab t={t} />}
-      </main>
+        {/* Active View */}
+        <main className="flex-1">
+          {activeTab === "search" && <SearchTab t={t} />}
+          {activeTab === "compare" && <ComparatorTab title={t.tab_compare} />}
+          {activeTab === "audit" && <AuditTab t={t} />}
+          {activeTab === "registry" && <RegistryTab t={t} />}
+          {activeTab === "verify" && <VerifyTab t={t} />}
+        </main>
 
-      {/* Minimal Institutional Footer */}
-      <footer
-        className="mt-14 pt-6 text-[12.5px] leading-relaxed text-[var(--text-tertiary)]"
-        style={{ borderTop: "1px solid var(--border-hairline)" }}
-      >
-        <div className="mb-4 flex flex-wrap justify-between gap-6">
-          <div className="max-w-[440px]">
-            <div className="mb-1 text-[13px] font-semibold text-[var(--text-primary)]">
-              Bureau of Indian Standards (BIS)
+        {/* Minimal Footer */}
+        <footer
+          className="mt-16 pt-6 font-mono text-[12px] leading-relaxed text-[var(--gray)]"
+          style={{ borderTop: "1px solid var(--border-color)" }}
+        >
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <div className="max-w-[44ch]">
+              <div className="font-medium text-[var(--fg)]">
+                Bureau of Indian Standards (BIS)
+              </div>
+              <div className="mt-1">
+                Manak Bhavan, 9 Bahadur Shah Zafar Marg, New Delhi 110002.
+              </div>
             </div>
-            <div>
-              Manak Bhavan, 9 Bahadur Shah Zafar Marg, New Delhi 110002. Engineered for standard compliance, public procurement transparency, and quality assurance.
-            </div>
-          </div>
 
-          <div className="space-y-1">
-            <div className="mb-1 text-[13px] font-semibold text-[var(--text-primary)]">
-              Statutory Portals
-            </div>
-            <div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
               <a
                 href="https://www.bis.gov.in"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                className="text-[var(--gray)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--fg)] hover:decoration-[var(--fg)]"
               >
-                Bureau of Indian Standards
+                bis.gov.in
               </a>
-            </div>
-            <div>
               <a
                 href="https://gem.gov.in"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                className="text-[var(--gray)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--fg)] hover:decoration-[var(--fg)]"
               >
-                Government e-Marketplace (GeM)
+                gem.gov.in
               </a>
-            </div>
-            <div>
               <a
                 href="https://cpwd.gov.in"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                className="text-[var(--gray)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--fg)] hover:decoration-[var(--fg)]"
               >
-                Central Public Works Department
+                cpwd.gov.in
               </a>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <div className="mb-1 text-[13px] font-semibold text-[var(--text-primary)]">
-              Compliance Framework
-            </div>
-            <div>Digital India Initiative</div>
-            <div>BIS Act, 2016</div>
-            <div>GIGW 3.0 &amp; Open Standards</div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--gray-muted)]">
+            <span>BIS Act, 2016 · Digital India Initiative</span>
+            <span>GIGW 3.0 Compliant</span>
           </div>
-        </div>
-
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 pt-3.5 text-[12px]"
-          style={{ borderTop: "1px solid var(--border-hairline)" }}
-        >
-          <div>
-            © Bureau of Indian Standards, Ministry of Consumer Affairs, Food &amp; Public Distribution.
-          </div>
-          <div>GIGW 3.0 Compliant</div>
-        </div>
-      </footer>
+        </footer>
       </div>
-    </>
+    </div>
   );
 }

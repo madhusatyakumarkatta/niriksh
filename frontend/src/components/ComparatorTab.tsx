@@ -59,23 +59,23 @@ export function ComparatorTab({ title }: ComparatorTabProps) {
   }, []);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
       <div>
-        <h2 className="text-[22px] font-semibold tracking-[-0.022em] text-[var(--text-primary)]">
-          {title}
+        <h2 className="font-mono text-[14px] font-semibold text-[var(--fg-strong)]">
+          {title}/
         </h2>
-        <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+        <p className="mt-1 text-[13.5px] text-[var(--gray)]">
           Compare overlapping Bureau standards on engineering suitability, chemical exposure limits, and durability.
         </p>
       </div>
 
-      <div className="apple-card grid grid-cols-1 gap-4 rounded-2xl p-5 sm:grid-cols-2">
+      <div className="panel grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="cmp-std-a"
-            className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]"
+            className="mb-1.5 block font-mono text-[11.5px] text-[var(--gray)]"
           >
-            Primary Standard (A)
+            primary standard (a)
           </label>
           <select
             id="cmp-std-a"
@@ -85,15 +85,10 @@ export function ComparatorTab({ title }: ComparatorTabProps) {
               setSel1(next);
               void runCompare(next, sel2);
             }}
-            className="h-10 w-full rounded-[10px] px-3 text-[14px] font-medium outline-none"
-            style={{
-              backgroundColor: "var(--bg-input)",
-              color: "var(--text-primary)",
-              border: "1px solid var(--border-strong)",
-            }}
+            className="field-input h-9 w-full px-3 font-mono text-[13px]"
           >
             {AVAILABLE_STANDARDS.map((s) => (
-              <option key={s} value={s}>
+              <option key={s} value={s} style={{ backgroundColor: "var(--bg)", color: "var(--fg)" }}>
                 {s}
               </option>
             ))}
@@ -102,9 +97,9 @@ export function ComparatorTab({ title }: ComparatorTabProps) {
         <div>
           <label
             htmlFor="cmp-std-b"
-            className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]"
+            className="mb-1.5 block font-mono text-[11.5px] text-[var(--gray)]"
           >
-            Comparative Standard (B)
+            comparative standard (b)
           </label>
           <select
             id="cmp-std-b"
@@ -114,15 +109,10 @@ export function ComparatorTab({ title }: ComparatorTabProps) {
               setSel2(next);
               void runCompare(sel1, next);
             }}
-            className="h-10 w-full rounded-[10px] px-3 text-[14px] font-medium outline-none"
-            style={{
-              backgroundColor: "var(--bg-input)",
-              color: "var(--text-primary)",
-              border: "1px solid var(--border-strong)",
-            }}
+            className="field-input h-9 w-full px-3 font-mono text-[13px]"
           >
             {AVAILABLE_STANDARDS.map((s) => (
-              <option key={s} value={s}>
+              <option key={s} value={s} style={{ backgroundColor: "var(--bg)", color: "var(--fg)" }}>
                 {s}
               </option>
             ))}
@@ -130,34 +120,16 @@ export function ComparatorTab({ title }: ComparatorTabProps) {
         </div>
       </div>
 
-      {error && (
-        <div
-          className="rounded-xl px-4 py-3 text-[14px]"
-          style={{
-            background: "var(--pill-red-bg)",
-            color: "var(--pill-red-fg)",
-            border: "1px solid rgba(255, 59, 48, 0.22)",
-          }}
-        >
-          {error}
-        </div>
-      )}
+      {error && <div className="notice notice-err">{error}</div>}
 
       {loading && !data && (
-        <div className="apple-card rounded-2xl p-6 text-[14px] text-[var(--text-secondary)]">
-          Loading comparative matrix...
+        <div className="panel p-5 font-mono text-[12.5px] text-[var(--gray)]">
+          loading matrix...
         </div>
       )}
 
       {data && !data.comparison_possible && (
-        <div
-          className="rounded-xl px-4 py-3 text-[14px]"
-          style={{
-            background: "var(--pill-amber-bg)",
-            color: "var(--pill-amber-fg)",
-            border: "1px solid rgba(255, 159, 10, 0.25)",
-          }}
-        >
+        <div className="notice notice-warn">
           Please select two distinct standards to generate a comparative analysis.
         </div>
       )}
@@ -165,50 +137,39 @@ export function ComparatorTab({ title }: ComparatorTabProps) {
       {data && data.comparison_possible && (
         <>
           {data.selection_guide && (
-            <div
-              className="rounded-xl px-4 py-3 text-[14px] leading-relaxed"
-              style={{
-                background: "var(--pill-green-bg)",
-                color: "var(--pill-green-fg)",
-                border: "1px solid rgba(52, 199, 89, 0.25)",
-              }}
-            >
-              <strong className="font-semibold">Engineering Selection Guideline: </strong>
+            <div className="notice notice-ok">
+              <strong className="font-semibold">Selection Guideline: </strong>
               {data.selection_guide}
             </div>
           )}
 
           {data.matrix && data.matrix.length > 0 && (
-            <div className="apple-card overflow-hidden rounded-2xl">
+            <div className="panel overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-[14px]">
+                <table className="w-full border-collapse text-left text-[13.5px]">
                   <thead>
                     <tr style={{ borderBottom: "1px solid var(--border-strong)" }}>
-                      <th className="w-1/4 px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
-                        Attribute
+                      <th className="w-1/4 px-4 py-2.5 font-mono text-[11.5px] font-medium text-[var(--gray)]">
+                        attribute
                       </th>
-                      <th className="w-[37.5%] px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
+                      <th className="w-[37.5%] px-4 py-2.5 font-mono text-[11.5px] font-medium text-[var(--fg-strong)]">
                         {sel1}
                       </th>
-                      <th className="w-[37.5%] px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
+                      <th className="w-[37.5%] px-4 py-2.5 font-mono text-[11.5px] font-medium text-[var(--fg-strong)]">
                         {sel2}
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-[var(--border-color)]">
                     {data.matrix.map((row) => (
-                      <tr
-                        key={row.attribute}
-                        className="last:border-b-0"
-                        style={{ borderBottom: "1px solid var(--border-hairline)" }}
-                      >
-                        <td className="px-4 py-3 font-semibold text-[var(--text-secondary)]">
+                      <tr key={row.attribute} className="hover:bg-[var(--bg-hover)]">
+                        <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--gray)]">
                           {row.attribute}
                         </td>
-                        <td className="px-4 py-3 text-[var(--text-primary)]">
+                        <td className="px-4 py-2.5 text-[var(--fg)]">
                           {row.values?.[sel1] ?? "N/A"}
                         </td>
-                        <td className="px-4 py-3 text-[var(--text-primary)]">
+                        <td className="px-4 py-2.5 text-[var(--fg)]">
                           {row.values?.[sel2] ?? "N/A"}
                         </td>
                       </tr>

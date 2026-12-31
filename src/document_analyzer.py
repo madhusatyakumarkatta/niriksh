@@ -95,6 +95,12 @@ class DocumentAnalysisReport:
     sections_found: List[str] = field(default_factory=list)
 
 
+# Safety caps against DoS / zip bombs on untrusted uploads
+MAX_PDF_PAGES = 100
+MAX_TEXT_CHARS = 500_000
+MAX_DOCX_XML_BYTES = 10 * 1024 * 1024
+
+
 class DocumentAnalyzer:
     """
     Analyzes uploaded tender documents for BIS standards compliance.
@@ -114,55 +120,81 @@ class DocumentAnalyzer:
         try:
             from pypdf import PdfReader
             reader = PdfReader(file_obj)
+            page_count = len(reader.pages)
+            if page_count > MAX_PDF_PAGES:
+                raise ValueError(f"PDF exceeds maximum allowed page count ({MAX_PDF_PAGES}).")
             pages = []
+            total_chars = 0
             for page in reader.pages:
                 text = page.extract_text()
                 if text:
                     pages.append(text)
-            return "\n\n".join(pages), len(reader.pages)
+                    total_chars += len(text)
+                    if total_chars >= MAX_TEXT_CHARS:
+                        break
+            return "\n\n".join(pages)[:MAX_TEXT_CHARS], page_count
+        except ValueError:
+            raise
         except Exception as e:
-            raise ValueError(f"Failed to read PDF: {e}")
+            raise ValueError(f"Failed to read PDF: {type(e).__name__}")
 
     @staticmethod
     def extract_text_from_docx(file_obj) -> Tuple[str, int]:
-        """Extract text from an uploaded DOCX file object."""
+        """Extract text from an uploaded DOCX file object with zip-bomb and DTD/XXE guards."""
+        import zipfile
         try:
-            import docx
-            doc = docx.Document(file_obj)
-            paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
-            return "\n".join(paragraphs), len(paragraphs)
-        except ImportError:
-            # Fallback: try reading as XML
-            import zipfile
-            import xml.etree.ElementTree as ET
             with zipfile.ZipFile(file_obj) as z:
-                xml_content = z.read("word/document.xml")
-            tree = ET.fromstring(xml_content)
-            ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
-            paragraphs = []
-            for para in tree.iter(f"{{{ns['w']}}}p"):
-                texts = [node.text for node in para.iter(f"{{{ns['w']}}}t") if node.text]
-                if texts:
-                    paragraphs.append("".join(texts))
-            return "\n".join(paragraphs), len(paragraphs)
+                try:
+                    info = z.getinfo("word/document.xml")
+                except KeyError:
+                    raise ValueError("Invalid DOCX file: missing word/document.xml.")
+                if info.file_size > MAX_DOCX_XML_BYTES:
+                    raise ValueError("DOCX document XML exceeds maximum safe uncompressed size.")
+                xml_content = z.read(info)
+                if len(xml_content) > MAX_DOCX_XML_BYTES:
+                    raise ValueError("DOCX document XML exceeds maximum safe uncompressed size.")
+                if b"<!DOCTYPE" in xml_content or b"<!ENTITY" in xml_content:
+                    raise ValueError("Unsupported XML entities/DTD detected in DOCX.")
+
+            if hasattr(file_obj, "seek"):
+                file_obj.seek(0)
+
+            try:
+                import docx
+                doc = docx.Document(file_obj)
+                paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
+                return "\n".join(paragraphs)[:MAX_TEXT_CHARS], len(paragraphs)
+            except ImportError:
+                import xml.etree.ElementTree as ET
+                tree = ET.fromstring(xml_content)
+                ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+                paragraphs = []
+                for para in tree.iter(f"{{{ns['w']}}}p"):
+                    texts = [node.text for node in para.iter(f"{{{ns['w']}}}t") if node.text]
+                    if texts:
+                        paragraphs.append("".join(texts))
+                return "\n".join(paragraphs)[:MAX_TEXT_CHARS], len(paragraphs)
+        except ValueError:
+            raise
         except Exception as e:
-            raise ValueError(f"Failed to read DOCX: {e}")
+            raise ValueError(f"Failed to read DOCX: {type(e).__name__}")
 
     @staticmethod
     def extract_text_from_txt(file_obj) -> Tuple[str, int]:
         """Extract text from an uploaded TXT file object."""
         try:
-            content = file_obj.read()
+            content = file_obj.read(MAX_TEXT_CHARS + 1)
             if isinstance(content, bytes):
                 content = content.decode("utf-8", errors="replace")
+            content = content[:MAX_TEXT_CHARS]
             lines = content.split("\n")
             return content, len(lines)
         except Exception as e:
-            raise ValueError(f"Failed to read TXT: {e}")
+            raise ValueError(f"Failed to read TXT: {type(e).__name__}")
 
     def extract_text(self, file_obj, filename: str) -> Tuple[str, int]:
         """Auto-detect format and extract text."""
-        ext = Path(filename).suffix.lower()
+        ext = Path(Path(filename).name).suffix.lower()
         if ext == ".pdf":
             return self.extract_text_from_pdf(file_obj)
         elif ext in (".docx", ".doc"):

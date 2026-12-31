@@ -21,11 +21,16 @@ Building the embedding cache (one-time, ~30 s on CPU):
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
+import uuid
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
+
+logger = logging.getLogger("bis_retriever")
+MAX_QUERY_CHARS = 500
 
 
 # ── Constants ───────────────────────────────────────────────────────────────────
@@ -326,6 +331,7 @@ class BISRetriever:
     # ── Main retrieve ────────────────────────────────────────────────────────────
 
     def retrieve(self, query: str, top_k: int = 5) -> list[dict]:
+        query = (query or "")[:MAX_QUERY_CHARS]
         expanded        = self._expanded_query(query)
         query_tokens    = tokenize(expanded)
         query_counts    = Counter(query_tokens)
@@ -469,12 +475,13 @@ class BISRetriever:
 
     def delete_document(self, doc_id: str) -> bool:
         """
-        Deletes a document from the LanceDB table by its unique ID.
+        Deletes a document from the LanceDB table by its strictly validated UUID.
         """
+        safe_id = str(uuid.UUID(str(doc_id).strip()))
         if self.lancedb_table is not None:
             # SQL string literals require single quotes in Lance/DataFusion
-            self.lancedb_table.delete(f"id = '{doc_id}'")
-            print(f"[retriever] Deleted document '{doc_id}' from LanceDB table '{LANCEDB_TABLE}'.")
+            self.lancedb_table.delete(f"id = '{safe_id}'")
+            logger.info("Deleted document '%s' from LanceDB table '%s'.", safe_id, LANCEDB_TABLE)
             return True
         return False
 

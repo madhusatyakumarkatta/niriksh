@@ -75,6 +75,7 @@ export interface TenderInfo {
 export interface ProvenanceInfo {
   sha256: string;
   signed_at: string;
+  mode?: "hmac-sha256" | "sha256-checksum";
   qr_base64: string;
 }
 

@@ -42,21 +42,21 @@ export function VerifyTab({ t }: VerifyTabProps) {
   }
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-6">
       <div>
-        <h2 className="text-[22px] font-semibold tracking-[-0.022em] text-[var(--text-primary)]">
-          {t.verify_title}
+        <h2 className="font-mono text-[14px] font-semibold text-[var(--fg-strong)]">
+          {t.verify_title}/
         </h2>
-        <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+        <p className="mt-1 text-[13.5px] text-[var(--gray)]">
           {t.verify_desc}
         </p>
       </div>
 
-      <form onSubmit={handleVerify} className="apple-card space-y-4 rounded-2xl p-5">
+      <form onSubmit={handleVerify} className="space-y-4">
         <div>
           <label
             htmlFor="verify-doc-text"
-            className="mb-1.5 block text-[13px] font-semibold text-[var(--text-primary)]"
+            className="mb-1.5 block font-mono text-[12px] text-[var(--gray)]"
           >
             {t.verify_input_label}
           </label>
@@ -66,19 +66,14 @@ export function VerifyTab({ t }: VerifyTabProps) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste tender clause, compliance report, or any document text here..."
-            className="w-full rounded-xl p-3 text-[14px] outline-none"
-            style={{
-              backgroundColor: "var(--bg-input)",
-              color: "var(--text-primary)",
-              border: "1px solid var(--border-strong)",
-            }}
+            className="field-input w-full px-3.5 py-2.5 text-[14px] leading-relaxed"
           />
         </div>
 
         <div>
           <label
             htmlFor="verify-expected-hash"
-            className="mb-1.5 block text-[13px] font-semibold text-[var(--text-primary)]"
+            className="mb-1.5 block font-mono text-[12px] text-[var(--gray)]"
           >
             {t.verify_hash_label}
           </label>
@@ -88,86 +83,56 @@ export function VerifyTab({ t }: VerifyTabProps) {
             value={expectedHash}
             onChange={(e) => setExpectedHash(e.target.value)}
             placeholder="e.g. A1B2C3D4E5F6... (64 hex characters)"
-            className="font-mono-code h-10 w-full rounded-xl px-3 text-[13px] outline-none"
-            style={{
-              backgroundColor: "var(--bg-input)",
-              color: "var(--text-primary)",
-              border: "1px solid var(--border-strong)",
-            }}
+            className="field-input font-mono-code h-9 w-full px-3 text-[12.5px]"
           />
         </div>
 
         <div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex h-10 items-center justify-center rounded-full px-5 text-[14px] font-medium text-white transition-opacity disabled:opacity-60"
-            style={{ backgroundColor: "var(--accent)" }}
-          >
-            {loading ? "Computing..." : t.verify_btn}
+          <button type="submit" disabled={loading} className="btn-primary">
+            {loading ? "computing..." : t.verify_btn}
           </button>
         </div>
 
-        {warning && (
-          <div
-            className="rounded-xl px-4 py-3 text-[14px]"
-            style={{
-              background: "var(--pill-amber-bg)",
-              color: "var(--pill-amber-fg)",
-            }}
-          >
-            {warning}
-          </div>
-        )}
+        {warning && <div className="notice notice-warn">{warning}</div>}
 
         {result && (
-          <div className="space-y-3 pt-2">
-            <div
-              className="flex flex-wrap items-center gap-4 rounded-xl p-4"
-              style={{
-                background: "var(--bg-subtle)",
-                border: "1px solid var(--border-hairline)",
-              }}
-            >
+          <div className="space-y-3 pt-1">
+            <div className="panel-subtle flex flex-wrap items-center gap-4 p-4">
               <div
-                className="inline-flex rounded-xl p-1.5"
+                className="inline-flex rounded p-1.5"
                 style={{
-                  background: "var(--qr-bg)",
-                  border: "1px solid var(--border-hairline)",
+                  backgroundColor: "var(--qr-bg)",
+                  border: "1px solid var(--border-color)",
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`data:image/png;base64,${result.qr_base64}`}
-                  width={112}
-                  height={112}
+                  width={104}
+                  height={104}
                   alt="SHA-256 QR Code"
                 />
               </div>
 
               <div className="min-w-[220px] flex-1 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-[var(--text-primary)]">
-                    Computed SHA-256 Digest
+                  <span className="font-mono text-[12px] text-[var(--fg-strong)]">
+                    computed sha-256
                   </span>
                   <button
                     type="button"
                     onClick={() => copyHash(result.computed_hash)}
-                    className="rounded-full px-3 py-1 text-[12px] font-medium"
-                    style={{
-                      background: "var(--bg-grouped)",
-                      color: "var(--text-primary)",
-                    }}
+                    className="btn-secondary !h-7 !px-2.5 !text-[11px]"
                   >
-                    {copied ? "Copied" : "Copy Hash"}
+                    {copied ? "copied" : "copy"}
                   </button>
                 </div>
                 <div
-                  className="font-mono-code break-all rounded-lg px-3 py-2 text-[12px]"
+                  className="font-mono-code break-all rounded px-3 py-2 text-[12px]"
                   style={{
-                    background: "var(--bg-surface)",
-                    border: "1px solid var(--border-hairline)",
-                    color: "var(--text-primary)",
+                    backgroundColor: "var(--bg)",
+                    border: "1px solid var(--border-color)",
+                    color: "var(--fg)",
                   }}
                 >
                   {result.computed_hash}
@@ -176,73 +141,51 @@ export function VerifyTab({ t }: VerifyTabProps) {
             </div>
 
             {result.matches === true && (
-              <div
-                className="rounded-xl px-4 py-3 text-[14px] font-medium"
-                style={{
-                  background: "var(--pill-green-bg)",
-                  color: "var(--pill-green-fg)",
-                  border: "1px solid rgba(52, 199, 89, 0.25)",
-                }}
-              >
-                {t.verify_match}
-              </div>
+              <div className="notice notice-ok font-medium">{t.verify_match}</div>
             )}
 
             {result.matches === false && (
-              <div
-                className="rounded-xl px-4 py-3 text-[14px]"
-                style={{
-                  background: "var(--pill-red-bg)",
-                  color: "var(--pill-red-fg)",
-                  border: "1px solid rgba(255, 59, 48, 0.22)",
-                }}
-              >
+              <div className="notice notice-err">
                 <div className="font-semibold">{t.verify_mismatch}</div>
-                <div className="mt-2 space-y-1 text-[12px] opacity-90">
+                <div className="mt-2 space-y-1 font-mono text-[11.5px] opacity-90">
                   <div>
-                    <strong>Expected:</strong>{" "}
-                    <code className="font-mono-code">{result.expected_hash}</code>
+                    <strong>expected:</strong>{" "}
+                    <code className="font-mono-code break-all">{result.expected_hash}</code>
                   </div>
                   <div>
-                    <strong>Computed:</strong>{" "}
-                    <code className="font-mono-code">{result.computed_hash}</code>
+                    <strong>computed:</strong>{" "}
+                    <code className="font-mono-code break-all">{result.computed_hash}</code>
                   </div>
                 </div>
               </div>
             )}
 
             {result.matches === null && (
-              <div
-                className="rounded-xl px-4 py-3 text-[14px]"
-                style={{
-                  background: "var(--pill-blue-bg)",
-                  color: "var(--pill-blue-fg)",
-                  border: "1px solid rgba(0, 113, 227, 0.22)",
-                }}
-              >
-                {t.verify_generated}
-              </div>
+              <div className="notice notice-info">{t.verify_generated}</div>
             )}
           </div>
         )}
       </form>
 
-      <div className="apple-card rounded-2xl p-5">
-        <h3 className="mb-3 text-[15px] font-semibold text-[var(--text-primary)]">
-          How Verification Works
+      <div
+        className="pt-5"
+        style={{ borderTop: "1px solid var(--border-color)" }}
+      >
+        <h3 className="mb-2.5 font-mono text-[12px] text-[var(--gray)]">
+          how verification works/
         </h3>
-        <ol className="list-decimal space-y-1.5 pl-5 text-[14px] text-[var(--text-secondary)]">
+        <ol className="list-decimal space-y-1.5 pl-5 text-[13.5px] text-[var(--gray)]">
           <li>
-            <strong className="font-semibold text-[var(--text-primary)]">SHA-256 Digest</strong> — Generates a deterministic 64-character cryptographic fingerprint of the document text.
+            <span className="font-medium text-[var(--fg)]">SHA-256 Digest</span> — Generates a deterministic 64-character cryptographic fingerprint of the document text.
           </li>
           <li>
-            <strong className="font-semibold text-[var(--text-primary)]">Tamper Sensitivity</strong> — Any single-character modification changes the digest completely.
+            <span className="font-medium text-[var(--fg)]">Tamper Sensitivity</span> — Any single-character modification changes the digest completely.
           </li>
           <li>
-            <strong className="font-semibold text-[var(--text-primary)]">Offline QR Verification</strong> — Encodes the digest into a scannable QR code for physical tender verification.
+            <span className="font-medium text-[var(--fg)]">Offline QR Verification</span> — Encodes the digest into a scannable QR code for physical tender verification.
           </li>
           <li>
-            <strong className="font-semibold text-[var(--text-primary)]">Timestamped Provenance</strong> — Tender clauses embed a UTC signing timestamp inside the digest.
+            <span className="font-medium text-[var(--fg)]">Timestamped Provenance</span> — Tender clauses embed a UTC signing timestamp inside the digest.
           </li>
         </ol>
       </div>

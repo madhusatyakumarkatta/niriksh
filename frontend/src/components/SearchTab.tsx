@@ -65,7 +65,8 @@ function ResultCard({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Tender_Spec_${(curr.current_version || "Doc").replace(/\s+/g, "_")}.docx`;
+      const safeVer = (curr.current_version || "Doc").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80);
+      a.download = `Tender_Spec_${safeVer}.docx`;
       a.click();
       URL.revokeObjectURL(url);
     } finally {
@@ -89,95 +90,56 @@ function ResultCard({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Tender_Spec_${(curr.current_version || "Doc").replace(/\s+/g, "_")}.md`;
+    const safeVer = (curr.current_version || "Doc").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80);
+    a.download = `Tender_Spec_${safeVer}.md`;
     a.click();
     URL.revokeObjectURL(url);
   }
 
   return (
     <article
-      className="apple-card space-y-4 rounded-2xl p-5 sm:p-6"
+      className="panel space-y-4 p-4 sm:p-5"
       style={{
         borderColor: curr.is_current
-          ? "var(--border-hairline)"
-          : "rgba(255, 159, 10, 0.38)",
+          ? "var(--border-color)"
+          : "var(--status-warn-border)",
       }}
     >
       {/* Header */}
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums"
-              style={{
-                background: "var(--pill-neutral-bg)",
-                color: "var(--text-secondary)",
-              }}
-            >
-              #{rank}
+            <span className="font-mono text-[12px] text-[var(--gray-muted)] tabular-nums">
+              {String(rank).padStart(2, "0")}
             </span>
-            <h3 className="font-mono-code text-[20px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+            <h3 className="font-mono-code text-[16px] font-semibold tracking-[-0.01em] text-[var(--fg-strong)]">
               {item.standard}
             </h3>
-            <span
-              className="rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
-              style={{
-                background: curr.is_current
-                  ? "var(--pill-green-bg)"
-                  : "var(--pill-amber-bg)",
-                color: curr.is_current
-                  ? "var(--pill-green-fg)"
-                  : "var(--pill-amber-fg)",
-              }}
-            >
+            <span className={curr.is_current ? "tag tag-ok" : "tag tag-warn"}>
               {curr.is_current
                 ? `${t.badge_active} · ${curr.current_version}`
                 : `${t.badge_superseded} ${curr.current_version}`}
             </span>
-            <span
-              className="rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
-              style={{
-                background: comp.is_mandatory
-                  ? "var(--pill-red-bg)"
-                  : "var(--pill-neutral-bg)",
-                color: comp.is_mandatory
-                  ? "var(--pill-red-fg)"
-                  : "var(--pill-neutral-fg)",
-              }}
-            >
+            <span className={comp.is_mandatory ? "tag tag-err" : "tag"}>
               {comp.is_mandatory
                 ? t.badge_qco
                 : comp.legal_status || t.badge_voluntary}
             </span>
           </div>
 
-          <span
-            className="rounded-full px-3 py-1 text-[12px] font-medium tabular-nums"
-            style={{
-              background: "var(--bg-subtle)",
-              color: "var(--text-secondary)",
-              border: "1px solid var(--border-hairline)",
-            }}
-          >
-            Relevance {item.score}
+          <span className="font-mono text-[12px] text-[var(--gray)] tabular-nums">
+            score:{item.score}
           </span>
         </div>
 
-        <p className="mt-2 text-[16px] font-medium leading-snug text-[var(--text-primary)]">
+        <p className="mt-1.5 text-[14.5px] leading-snug text-[var(--fg)]">
           {item.title}
         </p>
       </div>
 
       {/* Outdated Notice */}
       {curr.is_current === false && (
-        <div
-          className="rounded-xl px-4 py-2.5 text-[13px] leading-relaxed"
-          style={{
-            background: "var(--pill-amber-bg)",
-            color: "var(--pill-amber-fg)",
-            border: "1px solid rgba(255, 159, 10, 0.25)",
-          }}
-        >
+        <div className="notice notice-warn">
           <strong className="font-semibold">{t.notice_label}: </strong>
           {t.warning_outdated
             .replace("{std}", curr.query_id || item.standard)
@@ -186,23 +148,16 @@ function ResultCard({
       )}
 
       {curr.is_current !== false && curr.warning_message && (
-        <div
-          className="rounded-xl px-4 py-2.5 text-[13px] leading-relaxed"
-          style={{
-            background: "var(--pill-amber-bg)",
-            color: "var(--pill-amber-fg)",
-            border: "1px solid rgba(255, 159, 10, 0.25)",
-          }}
-        >
+        <div className="notice notice-warn">
           <strong className="font-semibold">{t.notice_label}: </strong>
           {curr.warning_message}
         </div>
       )}
 
-      {/* Apple Segmented Control */}
+      {/* Minimal Hairline Sub-Tabs */}
       <div
-        className="flex flex-wrap gap-0.5 rounded-[10px] p-[3px]"
-        style={{ background: "var(--bg-grouped)" }}
+        className="flex gap-1 overflow-x-auto"
+        style={{ borderBottom: "1px solid var(--border-color)" }}
         role="tablist"
       >
         {(
@@ -222,12 +177,13 @@ function ResultCard({
               role="tab"
               aria-selected={active}
               onClick={() => setSubTab(key)}
-              className="flex-1 whitespace-nowrap rounded-[7px] px-3 py-1.5 text-[13px] transition-all"
+              className="relative -mb-px shrink-0 cursor-pointer whitespace-nowrap px-2.5 py-1.5 font-mono text-[12px] transition-colors"
               style={{
-                background: active ? "var(--bg-surface)" : "transparent",
-                color: active ? "var(--text-primary)" : "var(--text-secondary)",
-                fontWeight: active ? 600 : 500,
-                boxShadow: active ? "var(--shadow-pill)" : "none",
+                color: active ? "var(--fg-strong)" : "var(--gray)",
+                fontWeight: active ? 600 : 400,
+                borderBottom: active
+                  ? "1.5px solid var(--fg-strong)"
+                  : "1.5px solid transparent",
               }}
             >
               {label}
@@ -239,37 +195,23 @@ function ResultCard({
       {/* Sub-Tab 1: Overview */}
       {subTab === "overview" && (
         <div className="space-y-4">
-          <div
-            className="overflow-hidden rounded-xl"
-            style={{
-              background: "var(--bg-subtle)",
-              border: "1px solid var(--border-hairline)",
-            }}
-          >
+          <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
             {[
               [t.current_bureau_code, curr.current_version, true],
               [t.lifecycle_status, statusDisplay, false],
               [t.base_family, curr.base_code || item.base_code, true],
               [t.standard_type, t.standard_type_val, false],
-            ].map(([label, val, mono], idx, arr) => (
+            ].map(([label, val, mono]) => (
               <div
                 key={String(label)}
-                className="flex items-baseline justify-between gap-4 px-4 py-2.5 text-[14px]"
-                style={{
-                  borderBottom:
-                    idx < arr.length - 1
-                      ? "1px solid var(--border-hairline)"
-                      : "none",
-                }}
+                className="flex items-baseline justify-between gap-4 px-3.5 py-2 text-[13px]"
               >
-                <span className="font-medium text-[var(--text-secondary)]">
-                  {label}
-                </span>
+                <span className="text-[var(--gray)]">{label}</span>
                 <span
                   className={
                     mono
-                      ? "font-mono-code font-medium text-[var(--text-primary)]"
-                      : "font-medium text-[var(--text-primary)]"
+                      ? "font-mono-code text-[var(--fg-strong)]"
+                      : "text-[var(--fg-strong)]"
                   }
                 >
                   {val}
@@ -279,13 +221,7 @@ function ResultCard({
           </div>
 
           {curr.consolidation_summary && (
-            <div
-              className="rounded-xl px-4 py-3 text-[13px] leading-relaxed"
-              style={{
-                background: "var(--pill-blue-bg)",
-                color: "var(--pill-blue-fg)",
-              }}
-            >
+            <div className="notice notice-info">
               <strong className="font-semibold">{t.consolidation_summary}: </strong>
               {curr.consolidation_summary}
             </div>
@@ -293,31 +229,19 @@ function ResultCard({
 
           {curr.latest_amendments && curr.latest_amendments.length > 0 && (
             <div>
-              <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">
-                {t.active_amendments}
+              <h4 className="mb-2 font-mono text-[12px] text-[var(--gray)]">
+                {t.active_amendments}/
               </h4>
-              <div
-                className="overflow-hidden rounded-xl"
-                style={{
-                  background: "var(--bg-subtle)",
-                  border: "1px solid var(--border-hairline)",
-                }}
-              >
-                {curr.latest_amendments.map((amd, idx, arr) => (
+              <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
+                {curr.latest_amendments.map((amd, idx) => (
                   <div
                     key={`${amd.amendment_no}-${idx}`}
-                    className="flex flex-col justify-between gap-1 px-4 py-2.5 text-[13px] sm:flex-row sm:gap-4"
-                    style={{
-                      borderBottom:
-                        idx < arr.length - 1
-                          ? "1px solid var(--border-hairline)"
-                          : "none",
-                    }}
+                    className="flex flex-col justify-between gap-1 px-3.5 py-2 text-[13px] sm:flex-row sm:gap-4"
                   >
-                    <span className="shrink-0 font-medium text-[var(--text-secondary)]">
-                      Amendment #{amd.amendment_no} ({amd.year})
+                    <span className="shrink-0 font-mono text-[12px] text-[var(--gray)]">
+                      amd.{amd.amendment_no} ({amd.year})
                     </span>
-                    <span className="text-[var(--text-primary)]">{amd.summary}</span>
+                    <span className="text-[var(--fg)]">{amd.summary}</span>
                   </div>
                 ))}
               </div>
@@ -330,32 +254,30 @@ function ResultCard({
       {subTab === "normative" && (
         <div className="space-y-4">
           <div>
-            <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">
-              {t.mandatory_tests}
+            <h4 className="mb-2 font-mono text-[12px] text-[var(--gray)]">
+              {t.mandatory_tests}/
             </h4>
             {norm.mandatory_test_methods && norm.mandatory_test_methods.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
+              <ul className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
                 {norm.mandatory_test_methods.map((tm, idx) => (
-                  <div
+                  <li
                     key={`${tm.code}-${idx}`}
-                    className="rounded-xl px-3.5 py-2 text-[13px]"
-                    style={{
-                      background: "var(--bg-subtle)",
-                      border: "1px solid var(--border-hairline)",
-                    }}
+                    className="flex flex-wrap items-baseline justify-between gap-2 px-3.5 py-2 text-[13px]"
                   >
-                    <strong className="font-semibold text-[var(--text-primary)]">
-                      {tm.code}
-                    </strong>{" "}
-                    <span className="text-[var(--text-primary)]">· {tm.title}</span>{" "}
-                    <span className="text-[12px] text-[var(--text-secondary)]">
-                      ({tm.requirement_type || "Mandatory"})
+                    <div className="flex flex-wrap items-baseline gap-2.5">
+                      <code className="font-mono-code font-medium text-[var(--fg-strong)]">
+                        {tm.code}
+                      </code>
+                      <span className="text-[var(--fg)]">{tm.title}</span>
+                    </div>
+                    <span className="font-mono text-[11px] text-[var(--gray)]">
+                      {tm.requirement_type || "Mandatory"}
                     </span>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <p className="text-[13px] text-[var(--text-secondary)]">
+              <p className="text-[13px] text-[var(--gray)]">
                 Standard testing protocols are specified directly within the parent standard.
               </p>
             )}
@@ -363,51 +285,43 @@ function ResultCard({
 
           {norm.allied_codes_of_practice && norm.allied_codes_of_practice.length > 0 && (
             <div>
-              <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">
-                {t.allied_codes}
+              <h4 className="mb-2 font-mono text-[12px] text-[var(--gray)]">
+                {t.allied_codes}/
               </h4>
-              <div className="flex flex-wrap gap-2">
+              <ul className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
                 {norm.allied_codes_of_practice.map((al, idx) => (
-                  <div
+                  <li
                     key={`${al.code}-${idx}`}
-                    className="rounded-xl px-3.5 py-2 text-[13px]"
-                    style={{
-                      background: "var(--bg-subtle)",
-                      border: "1px solid var(--border-hairline)",
-                    }}
+                    className="flex flex-wrap items-baseline gap-2.5 px-3.5 py-2 text-[13px]"
                   >
-                    <strong className="font-semibold text-[var(--text-primary)]">
+                    <code className="font-mono-code font-medium text-[var(--fg-strong)]">
                       {al.code}
-                    </strong>{" "}
-                    <span className="text-[var(--text-primary)]">· {al.title}</span>
-                  </div>
+                    </code>
+                    <span className="text-[var(--fg)]">{al.title}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
 
           {norm.feedstock_and_testing_sand && norm.feedstock_and_testing_sand.length > 0 && (
             <div>
-              <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">
-                Standard Testing Sand &amp; Feedstock Standards
+              <h4 className="mb-2 font-mono text-[12px] text-[var(--gray)]">
+                feedstock &amp; testing sand/
               </h4>
-              <div className="flex flex-wrap gap-2">
+              <ul className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
                 {norm.feedstock_and_testing_sand.map((fs, idx) => (
-                  <div
+                  <li
                     key={`${fs.code}-${idx}`}
-                    className="rounded-xl px-3.5 py-2 text-[13px]"
-                    style={{
-                      background: "var(--bg-subtle)",
-                      border: "1px solid var(--border-hairline)",
-                    }}
+                    className="flex flex-wrap items-baseline gap-2.5 px-3.5 py-2 text-[13px]"
                   >
-                    <strong className="font-semibold text-[var(--text-primary)]">
+                    <code className="font-mono-code font-medium text-[var(--fg-strong)]">
                       {fs.code}
-                    </strong>{" "}
-                    <span className="text-[var(--text-primary)]">· {fs.title}</span>
-                  </div>
+                    </code>
+                    <span className="text-[var(--fg)]">{fs.title}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
         </div>
@@ -420,55 +334,45 @@ function ResultCard({
             <>
               {compStrength && typeof compStrength === "object" && (
                 <div>
-                  <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">
-                    Minimum Compressive Strength Requirements (MPa)
+                  <h4 className="mb-2 font-mono text-[12px] text-[var(--gray)]">
+                    compressive strength min (MPa)/
                   </h4>
-                  <div
-                    className="overflow-x-auto rounded-xl"
-                    style={{
-                      background: "var(--bg-subtle)",
-                      border: "1px solid var(--border-hairline)",
-                    }}
-                  >
+                  <div className="overflow-x-auto border border-[var(--border-color)] rounded-[var(--radius)]">
                     <table className="w-full border-collapse text-left text-[13px] tabular-nums">
                       <thead>
-                        <tr style={{ borderBottom: "1px solid var(--border-strong)" }}>
+                        <tr style={{ borderBottom: "1px solid var(--border-color)" }}>
                           {hasMultiGrade && (
-                            <th className="px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
-                              Grade
+                            <th className="px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--gray)]">
+                              grade
                             </th>
                           )}
-                          <th className="px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
-                            72 Hours (3 Days) Min
+                          <th className="px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--gray)]">
+                            72h (3d)
                           </th>
-                          <th className="px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
-                            168 Hours (7 Days) Min
+                          <th className="px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--gray)]">
+                            168h (7d)
                           </th>
-                          <th className="px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
-                            672 Hours (28 Days) Min
+                          <th className="px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--gray)]">
+                            672h (28d)
                           </th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="divide-y divide-[var(--border-color)]">
                         {hasMultiGrade ? (
                           Object.entries(compStrength).map(([grade, vals]) => {
                             const v = (vals || {}) as Record<string, unknown>;
                             return (
-                              <tr
-                                key={grade}
-                                className="last:border-b-0"
-                                style={{ borderBottom: "1px solid var(--border-hairline)" }}
-                              >
-                                <td className="px-3.5 py-2.5 font-semibold text-[var(--text-primary)]">
+                              <tr key={grade}>
+                                <td className="px-3.5 py-2 font-mono text-[12px] font-medium text-[var(--fg-strong)]">
                                   {grade.replace(/_/g, " ").toUpperCase()}
                                 </td>
-                                <td className="px-3.5 py-2.5 text-[var(--text-primary)]">
+                                <td className="px-3.5 py-2 font-mono text-[var(--fg)]">
                                   {String(v["72_hours_3_days"] ?? "—")} MPa
                                 </td>
-                                <td className="px-3.5 py-2.5 text-[var(--text-primary)]">
+                                <td className="px-3.5 py-2 font-mono text-[var(--fg)]">
                                   {String(v["168_hours_7_days"] ?? "—")} MPa
                                 </td>
-                                <td className="px-3.5 py-2.5 font-semibold text-[var(--text-primary)]">
+                                <td className="px-3.5 py-2 font-mono font-semibold text-[var(--fg-strong)]">
                                   {String(v["672_hours_28_days"] ?? "—")} MPa
                                 </td>
                               </tr>
@@ -476,13 +380,13 @@ function ResultCard({
                           })
                         ) : (
                           <tr>
-                            <td className="px-3.5 py-2.5 text-[var(--text-primary)]">
+                            <td className="px-3.5 py-2 font-mono text-[var(--fg)]">
                               {String(compStrength["72_hours_3_days"] ?? "—")} MPa
                             </td>
-                            <td className="px-3.5 py-2.5 text-[var(--text-primary)]">
+                            <td className="px-3.5 py-2 font-mono text-[var(--fg)]">
                               {String(compStrength["168_hours_7_days"] ?? "—")} MPa
                             </td>
-                            <td className="px-3.5 py-2.5 font-semibold text-[var(--text-primary)]">
+                            <td className="px-3.5 py-2 font-mono font-semibold text-[var(--fg-strong)]">
                               {String(compStrength["672_hours_28_days"] ?? "—")} MPa
                             </td>
                           </tr>
@@ -496,49 +400,37 @@ function ResultCard({
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {phys && (
                   <div>
-                    <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">
-                      Setting Times &amp; Soundness
+                    <h4 className="mb-2 font-mono text-[12px] text-[var(--gray)]">
+                      setting times &amp; soundness/
                     </h4>
-                    <div
-                      className="overflow-hidden rounded-xl"
-                      style={{
-                        background: "var(--bg-subtle)",
-                        border: "1px solid var(--border-hairline)",
-                      }}
-                    >
+                    <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
                       {[
                         [
-                          "Initial Setting Time (Min)",
+                          "Initial Setting (Min)",
                           `${phys.setting_time_minutes?.initial_setting_min ?? "N/A"} min`,
                         ],
                         [
-                          "Final Setting Time (Max)",
+                          "Final Setting (Max)",
                           `${phys.setting_time_minutes?.final_setting_max ?? "N/A"} min`,
                         ],
                         [
-                          "Le-Chatelier Expansion (Max)",
+                          "Le-Chatelier (Max)",
                           `${phys.soundness?.le_chatelier_expansion_max_mm ?? "N/A"} mm`,
                         ],
                         [
-                          "Autoclave Expansion (Max)",
+                          "Autoclave (Max)",
                           `${phys.soundness?.autoclave_expansion_max_percent ?? "N/A"}%`,
                         ],
                         ...(phys.fineness_blaine_min_m2_kg !== undefined
                           ? [["Fineness (Blaine Min)", `${phys.fineness_blaine_min_m2_kg} m²/kg`]]
                           : []),
-                      ].map(([lbl, val], idx, arr) => (
+                      ].map(([lbl, val]) => (
                         <div
                           key={lbl}
-                          className="flex justify-between gap-3 px-4 py-2 text-[13px]"
-                          style={{
-                            borderBottom:
-                              idx < arr.length - 1
-                                ? "1px solid var(--border-hairline)"
-                                : "none",
-                          }}
+                          className="flex justify-between gap-3 px-3.5 py-2 text-[13px]"
                         >
-                          <span className="text-[var(--text-secondary)]">{lbl}</span>
-                          <code className="font-mono-code font-medium text-[var(--text-primary)]">
+                          <span className="text-[var(--gray)]">{lbl}</span>
+                          <code className="font-mono-code text-[var(--fg-strong)]">
                             {val}
                           </code>
                         </div>
@@ -549,32 +441,20 @@ function ResultCard({
 
                 {params.parameters?.chemical_requirements && (
                   <div>
-                    <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">
-                      Chemical Composition Limits
+                    <h4 className="mb-2 font-mono text-[12px] text-[var(--gray)]">
+                      chemical composition limits/
                     </h4>
-                    <div
-                      className="overflow-hidden rounded-xl"
-                      style={{
-                        background: "var(--bg-subtle)",
-                        border: "1px solid var(--border-hairline)",
-                      }}
-                    >
+                    <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
                       {Object.entries(params.parameters.chemical_requirements).map(
-                        ([k, v], idx, arr) => (
+                        ([k, v]) => (
                           <div
                             key={k}
-                            className="flex justify-between gap-3 px-4 py-2 text-[13px]"
-                            style={{
-                              borderBottom:
-                                idx < arr.length - 1
-                                  ? "1px solid var(--border-hairline)"
-                                  : "none",
-                            }}
+                            className="flex justify-between gap-3 px-3.5 py-2 text-[13px]"
                           >
-                            <span className="capitalize text-[var(--text-secondary)]">
+                            <span className="capitalize text-[var(--gray)]">
                               {k.replace(/_/g, " ")}
                             </span>
-                            <code className="font-mono-code font-medium text-[var(--text-primary)]">
+                            <code className="font-mono-code text-[var(--fg-strong)]">
                               {String(v)}
                             </code>
                           </div>
@@ -587,32 +467,20 @@ function ResultCard({
 
               {params.parameters?.mechanical_requirements && (
                 <div>
-                  <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">
-                    Mechanical Tensile Limits
+                  <h4 className="mb-2 font-mono text-[12px] text-[var(--gray)]">
+                    mechanical tensile limits/
                   </h4>
-                  <div
-                    className="overflow-hidden rounded-xl"
-                    style={{
-                      background: "var(--bg-subtle)",
-                      border: "1px solid var(--border-hairline)",
-                    }}
-                  >
+                  <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
                     {Object.entries(params.parameters.mechanical_requirements).map(
-                      ([k, v], idx, arr) => (
+                      ([k, v]) => (
                         <div
                           key={k}
-                          className="flex justify-between gap-3 px-4 py-2 text-[13px]"
-                          style={{
-                            borderBottom:
-                              idx < arr.length - 1
-                                ? "1px solid var(--border-hairline)"
-                                : "none",
-                          }}
+                          className="flex justify-between gap-3 px-3.5 py-2 text-[13px]"
                         >
-                          <span className="capitalize text-[var(--text-secondary)]">
+                          <span className="capitalize text-[var(--gray)]">
                             {k.replace(/_/g, " ")}
                           </span>
-                          <code className="font-mono-code font-medium text-[var(--text-primary)]">
+                          <code className="font-mono-code text-[var(--fg-strong)]">
                             {String(v)}
                           </code>
                         </div>
@@ -623,7 +491,7 @@ function ResultCard({
               )}
             </>
           ) : (
-            <p className="text-[13px] text-[var(--text-secondary)]">
+            <p className="text-[13px] text-[var(--gray)]">
               Classification thresholds and dimensional tolerances follow standard Bureau schedules.
             </p>
           )}
@@ -633,13 +501,7 @@ function ResultCard({
       {/* Sub-Tab 4: Statutory QCO */}
       {subTab === "qco" && (
         <div className="space-y-3">
-          <div
-            className="overflow-hidden rounded-xl"
-            style={{
-              background: "var(--bg-subtle)",
-              border: "1px solid var(--border-hairline)",
-            }}
-          >
+          <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
             {[
               ["Statutory Legal Status", comp.legal_status || "N/A"],
               ["Certification Scheme", comp.certification_scheme || "N/A"],
@@ -649,35 +511,20 @@ function ResultCard({
                 `${comp.qco_name || "N/A"} (${comp.gazette_order_reference || "N/A"})`,
               ],
               ["Statutory Provisions", comp.statutory_provisions || "N/A"],
-            ].map(([lbl, val], idx, arr) => (
+            ].map(([lbl, val]) => (
               <div
                 key={lbl}
-                className="flex flex-col justify-between gap-1 px-4 py-2.5 text-[13px] sm:flex-row sm:gap-4"
-                style={{
-                  borderBottom:
-                    idx < arr.length - 1
-                      ? "1px solid var(--border-hairline)"
-                      : "none",
-                }}
+                className="flex flex-col justify-between gap-1 px-3.5 py-2 text-[13px] sm:flex-row sm:gap-4"
               >
-                <span className="shrink-0 font-medium text-[var(--text-secondary)]">
-                  {lbl}
-                </span>
-                <span className="text-[var(--text-primary)] sm:text-right">{val}</span>
+                <span className="shrink-0 text-[var(--gray)]">{lbl}</span>
+                <span className="text-[var(--fg-strong)] sm:text-right">{val}</span>
               </div>
             ))}
           </div>
 
-          <div
-            className="rounded-xl px-4 py-3 text-[13px] leading-relaxed"
-            style={{
-              background: "var(--pill-red-bg)",
-              color: "var(--pill-red-fg)",
-              border: "1px solid rgba(255, 59, 48, 0.22)",
-            }}
-          >
+          <div className="notice notice-err">
             <strong className="font-semibold">
-              Statutory Warning · BIS Act 2016 (Section 29):{" "}
+              BIS Act 2016 (Section 29):{" "}
             </strong>
             {comp.penalties_and_consequences}
           </div>
@@ -689,27 +536,23 @@ function ResultCard({
         <div className="space-y-4">
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h4 className="text-[13px] font-semibold text-[var(--text-secondary)]">
-                GeM / CPWD Form Technical Tender Clause
+              <h4 className="font-mono text-[12px] text-[var(--gray)]">
+                tender clause (GeM / CPWD)/
               </h4>
               <button
                 type="button"
                 onClick={copyClause}
-                className="rounded-full px-3 py-1 text-[12px] font-medium"
-                style={{
-                  background: "var(--bg-grouped)",
-                  color: "var(--text-primary)",
-                }}
+                className="btn-secondary !h-7 !px-2.5 !text-[11px]"
               >
-                {copiedClause ? "Copied" : "Copy Clause"}
+                {copiedClause ? "copied" : "copy"}
               </button>
             </div>
             <pre
-              className="font-mono-code overflow-x-auto whitespace-pre-wrap rounded-xl p-4 text-[12.5px] leading-relaxed"
+              className="font-mono-code overflow-x-auto whitespace-pre-wrap rounded-[var(--radius)] p-3.5 text-[12px] leading-relaxed"
               style={{
-                background: "var(--bg-subtle)",
-                color: "var(--text-primary)",
-                border: "1px solid var(--border-hairline)",
+                backgroundColor: "var(--bg-subtle)",
+                color: "var(--fg)",
+                border: "1px solid var(--border-color)",
               }}
             >
               {tender.tender_clause_markdown}
@@ -717,53 +560,41 @@ function ResultCard({
           </div>
 
           {/* Provenance & QR */}
-          <div
-            className="flex flex-wrap items-center gap-4 rounded-xl p-4"
-            style={{
-              background: "var(--bg-subtle)",
-              border: "1px solid var(--border-hairline)",
-            }}
-          >
+          <div className="panel-subtle flex flex-wrap items-center gap-4 p-3.5">
             <div
-              className="inline-flex rounded-xl p-1.5"
+              className="inline-flex rounded p-1"
               style={{
-                background: "var(--qr-bg)",
-                border: "1px solid var(--border-hairline)",
+                backgroundColor: "var(--qr-bg)",
+                border: "1px solid var(--border-color)",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`data:image/png;base64,${prov.qr_base64}`}
-                width={98}
-                height={98}
+                width={88}
+                height={88}
                 alt="QR Verification Code"
               />
             </div>
 
-            <div className="min-w-[220px] flex-1 space-y-2">
+            <div className="min-w-[200px] flex-1 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[13px] font-semibold text-[var(--text-primary)]">
-                  Cryptographic Provenance
+                <span className="font-mono text-[12px] text-[var(--fg-strong)]">
+                  provenance
                 </span>
-                <span
-                  className="font-mono-code rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                  style={{
-                    background: "var(--pill-blue-bg)",
-                    color: "var(--pill-blue-fg)",
-                  }}
-                >
-                  Signed · {prov.signed_at}
+                <span className="tag tag-info">
+                  {prov.mode === "hmac-sha256" ? "hmac-signed" : "checksum"} · {prov.signed_at}
                 </span>
               </div>
               <div
-                className="font-mono-code break-all rounded-lg px-3 py-2 text-[12px]"
+                className="font-mono-code break-all rounded px-2.5 py-1.5 text-[11.5px]"
                 style={{
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--border-hairline)",
-                  color: "var(--text-primary)",
+                  backgroundColor: "var(--bg)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--fg)",
                 }}
               >
-                SHA-256: {prov.sha256}
+                sha256: {prov.sha256}
               </div>
             </div>
           </div>
@@ -771,21 +602,17 @@ function ResultCard({
           {/* Site QA Checklist */}
           {tender.qa_checklist && tender.qa_checklist.length > 0 && (
             <div>
-              <h4 className="mb-2 text-[13px] font-semibold text-[var(--text-secondary)]">
-                Site QA &amp; Bidder Inspection Checklist
+              <h4 className="mb-2 font-mono text-[12px] text-[var(--gray)]">
+                site qa checklist/
               </h4>
-              <div className="space-y-2">
+              <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)]">
                 {tender.qa_checklist.map((chk) => {
                   const key = String(chk.step);
                   const checked = !!checkedSteps[key];
                   return (
                     <label
                       key={key}
-                      className="flex cursor-pointer items-start gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px]"
-                      style={{
-                        background: "var(--bg-subtle)",
-                        border: "1px solid var(--border-hairline)",
-                      }}
+                      className="flex cursor-pointer items-start gap-2.5 px-3.5 py-2 text-[13px] transition-colors hover:bg-[var(--bg-hover)]"
                     >
                       <input
                         type="checkbox"
@@ -796,16 +623,18 @@ function ResultCard({
                             [key]: !prev[key],
                           }))
                         }
-                        className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+                        className="mt-1 h-3.5 w-3.5 accent-[var(--fg)]"
                       />
                       <span
                         className={
                           checked
-                            ? "line-through text-[var(--text-tertiary)]"
-                            : "text-[var(--text-primary)]"
+                            ? "line-through text-[var(--gray-muted)]"
+                            : "text-[var(--fg)]"
                         }
                       >
-                        <strong className="font-semibold">Step {chk.step}</strong> —{" "}
+                        <span className="font-mono text-[12px] text-[var(--gray)]">
+                          {chk.step}.
+                        </span>{" "}
                         {chk.action}
                       </span>
                     </label>
@@ -816,31 +645,21 @@ function ResultCard({
           )}
 
           {/* Exports */}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
               disabled={exportingDocx}
               onClick={handleExportDocx}
-              className="inline-flex h-9 items-center justify-center rounded-full px-4 text-[13px] font-medium"
-              style={{
-                background: "var(--bg-grouped)",
-                color: "var(--text-primary)",
-                border: "1px solid var(--border-hairline)",
-              }}
+              className="btn-secondary !h-8 !text-[12px]"
             >
-              {exportingDocx ? "Exporting..." : "Export DOCX"}
+              {exportingDocx ? "exporting..." : "export .docx"}
             </button>
             <button
               type="button"
               onClick={handleExportMarkdown}
-              className="inline-flex h-9 items-center justify-center rounded-full px-4 text-[13px] font-medium"
-              style={{
-                background: "var(--bg-grouped)",
-                color: "var(--text-primary)",
-                border: "1px solid var(--border-hairline)",
-              }}
+              className="btn-secondary !h-8 !text-[12px]"
             >
-              Export Markdown
+              export .md
             </button>
           </div>
         </div>
@@ -883,12 +702,12 @@ export function SearchTab({ t }: SearchTabProps) {
   const hasMandatoryQco = response?.results?.some((r) => r.compliance?.is_mandatory);
 
   return (
-    <section className="space-y-5">
-      {/* Search Card */}
-      <form onSubmit={handleSubmit} className="apple-card space-y-3.5 rounded-2xl p-5">
+    <section className="space-y-6">
+      {/* Search Form */}
+      <form onSubmit={handleSubmit} className="space-y-3">
         <label
           htmlFor="bis-search-query"
-          className="block text-[14px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]"
+          className="block font-mono text-[12px] text-[var(--gray)]"
         >
           {t.search_label}
         </label>
@@ -898,35 +717,13 @@ export function SearchTab({ t }: SearchTabProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.search_placeholder}
-          className="w-full rounded-xl p-3 text-[15px] leading-relaxed outline-none transition-shadow"
-          style={{
-            backgroundColor: "var(--bg-input)",
-            color: "var(--text-primary)",
-            border: "1px solid var(--border-strong)",
-          }}
+          className="field-input w-full px-3.5 py-2.5 text-[14.5px] leading-relaxed"
         />
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex h-10 items-center justify-center rounded-full px-6 text-[14px] font-medium text-white transition-opacity disabled:opacity-60"
-            style={{
-              backgroundColor: "var(--accent)",
-              boxShadow: "0 1px 2px rgba(0, 113, 227, 0.25)",
-            }}
-          >
-            {loading ? "Resolving standards..." : t.btn_search}
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="submit" disabled={loading} className="btn-primary">
+            {loading ? "searching..." : t.btn_search}
           </button>
-          <button
-            type="button"
-            onClick={handleClear}
-            className="inline-flex h-10 items-center justify-center rounded-full px-5 text-[14px] font-medium"
-            style={{
-              backgroundColor: "var(--bg-grouped)",
-              color: "var(--text-primary)",
-              border: "1px solid var(--border-hairline)",
-            }}
-          >
+          <button type="button" onClick={handleClear} className="btn-secondary">
             {t.btn_clear}
           </button>
         </div>
@@ -934,53 +731,28 @@ export function SearchTab({ t }: SearchTabProps) {
 
       {/* QCO Mandate Strip */}
       <div
-        className="apple-card flex items-start gap-2.5 rounded-xl px-4 py-3 text-[13px] leading-relaxed text-[var(--text-secondary)]"
+        className="flex items-start gap-2.5 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[var(--gray)]"
+        style={{
+          border: "1px solid var(--border-color)",
+          borderRadius: "var(--radius)",
+          backgroundColor: "var(--bg-subtle)",
+        }}
       >
-        <span
-          className="mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-          style={{
-            background: "var(--pill-amber-bg)",
-            color: "var(--pill-amber-fg)",
-          }}
-        >
-          QCO Mandate
-        </span>
+        <span className="tag tag-warn mt-0.5 shrink-0">qco</span>
         <span>{t.gazette_ticker}</span>
       </div>
 
-      {error && (
-        <div
-          className="rounded-xl px-4 py-3 text-[14px]"
-          style={{
-            background: "var(--pill-amber-bg)",
-            color: "var(--pill-amber-fg)",
-          }}
-        >
-          {error}
-        </div>
-      )}
+      {error && <div className="notice notice-warn">{error}</div>}
 
       {response && !response.is_valid && (
-        <div
-          className="rounded-xl px-4 py-3 text-[14px]"
-          style={{
-            background: "var(--pill-red-bg)",
-            color: "var(--pill-red-fg)",
-          }}
-        >
+        <div className="notice notice-err">
           <strong className="font-semibold">Query rejected by Bureau Guardrail: </strong>
           {response.validation?.reason || "Invalid query"}. Please specify a civil engineering, building construction, or manufactured material query.
         </div>
       )}
 
       {response && response.is_valid && response.results.length === 0 && (
-        <div
-          className="rounded-xl px-4 py-3 text-[14px]"
-          style={{
-            background: "var(--pill-red-bg)",
-            color: "var(--pill-red-fg)",
-          }}
-        >
+        <div className="notice notice-err">
           No matching Bureau of Indian Standards (BIS) records found.
         </div>
       )}
@@ -988,13 +760,7 @@ export function SearchTab({ t }: SearchTabProps) {
       {response && response.is_valid && response.results.length > 0 && (
         <div className="space-y-5">
           {response.vernacular_meta?.is_vernacular && (
-            <div
-              className="rounded-xl px-4 py-3 text-[13px]"
-              style={{
-                background: "var(--pill-blue-bg)",
-                color: "var(--pill-blue-fg)",
-              }}
-            >
+            <div className="notice notice-info">
               <strong className="font-semibold">Multilingual Terminology Recognized: </strong>
               Detected regional terms{" "}
               <code className="font-mono-code">
@@ -1004,43 +770,44 @@ export function SearchTab({ t }: SearchTabProps) {
             </div>
           )}
 
-          {/* 4-column Bento Metrics */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="apple-card rounded-2xl px-4 py-3.5">
-              <div className="text-[12px] font-medium text-[var(--text-secondary)]">
+          {/* Hairline 4-column Summary Strip */}
+          <div className="grid grid-cols-2 divide-x divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-[var(--radius)] sm:grid-cols-4 sm:divide-y-0">
+            <div className="px-3.5 py-2.5">
+              <div className="font-mono text-[11px] text-[var(--gray)]">
                 {t.metric_recommended}
               </div>
-              <div className="mt-1 text-[24px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
+              <div className="mt-0.5 font-mono text-[18px] font-semibold text-[var(--fg-strong)] tabular-nums">
                 {response.results.length}
               </div>
             </div>
-            <div className="apple-card rounded-2xl px-4 py-3.5">
-              <div className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <div className="px-3.5 py-2.5">
+              <div className="font-mono text-[11px] text-[var(--gray)]">
                 {t.metric_latency}
               </div>
-              <div className="mt-1 text-[24px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
+              <div className="mt-0.5 font-mono text-[18px] font-semibold text-[var(--fg-strong)] tabular-nums">
                 {response.latency_seconds.toFixed(3)}s
               </div>
             </div>
-            <div className="apple-card rounded-2xl px-4 py-3.5">
-              <div className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <div className="px-3.5 py-2.5">
+              <div className="font-mono text-[11px] text-[var(--gray)]">
                 {t.metric_qco}
               </div>
-              <div className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              <div className="mt-0.5 font-mono text-[16px] font-semibold text-[var(--fg-strong)]">
                 {hasMandatoryQco ? t.badge_active : "Standard"}
               </div>
             </div>
-            <div className="apple-card rounded-2xl px-4 py-3.5">
-              <div className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <div className="px-3.5 py-2.5">
+              <div className="font-mono text-[11px] text-[var(--gray)]">
                 {t.metric_offline}
               </div>
-              <div className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                100% Local API
+              <div className="mt-0.5 font-mono text-[16px] font-semibold text-[var(--fg-strong)]">
+                Local API
               </div>
             </div>
           </div>
 
           <div className="space-y-4">
+            <h2 className="font-mono text-[12px] text-[var(--gray)]">results/</h2>
             {response.results.map((item, idx) => (
               <ResultCard key={`${item.standard}-${idx}`} item={item} rank={idx + 1} t={t} />
             ))}

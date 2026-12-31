@@ -3,8 +3,8 @@ pypdf
 sentence-transformers
 numpy
 qrcode[pil]
-torch
-torchvision
+torch>=2.14.0
+torchvision>=0.29.0
 lancedb
 pyarrow
 pandas
